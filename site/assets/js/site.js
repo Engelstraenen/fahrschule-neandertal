@@ -57,12 +57,25 @@ const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top /
 
 /* Videos (Scroll spult), nur wenn vorhanden */
 const vids = {};
+/* Scroll-Filme als Blob laden (V2.88: sonst hängt das Spulen beim Nachladen), erst wenn das Kapitel nah ist */
+function loadVid(v) {
+  if (v.dataset.req) return; v.dataset.req = 1;
+  const k = v.dataset.src, src = M.vid[k], url = small() && src.m ? src.m : src.d;
+  fetch(url).then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); v.load(); }).catch(() => { v.src = url; });
+  v.addEventListener('loadeddata', () => {
+    v.dataset.ok = 1; v.style.opacity = 1;
+    if (k === 'f1' && scrollY < 40 && !reduce) { // Film läuft beim Laden kurz an (Aktion ab der ersten Sekunde)
+      const t0 = performance.now(); const run = t => { const e = Math.min(1, (t - t0) / 1600); v.introT = e * 1.4; v.currentTime = v.introT; if (e < 1) requestAnimationFrame(run); }; requestAnimationFrame(run);
+    }
+  }, { once: true });
+}
 $$('video[data-src]').forEach(v => {
-  const k = v.dataset.src, src = M.vid && M.vid[k]; if (!src) return;
-  v.src = small() && src.m ? src.m : src.d; v.preload = 'auto'; v.hidden = false; vids[k] = v;
-  v.addEventListener('loadeddata', () => { v.dataset.ok = 1; const img = v.parentElement.querySelector('img.media'); if (img) img.style.opacity = 0; }, { once: true });
+  const k = v.dataset.src; if (!(M.vid && M.vid[k])) return;
+  v.hidden = false; v.style.opacity = 0; v.style.transition = 'opacity .6s'; v.muted = true; vids[k] = v;
+  const sec = v.closest('section');
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { loadVid(v); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(sec);
 });
-const scrub = (k, p) => { const v = vids[k]; if (!v || !v.dataset.ok || !v.duration) return; const t = p * (v.duration - .05); if (Math.abs(v.currentTime - t) > .03) v.currentTime = t; };
+const scrub = (k, p) => { const v = vids[k]; if (!v || !v.dataset.ok || !v.duration) return; const t = Math.max(v.introT || 0, p * (v.duration - .05)); if (Math.abs(v.currentTime - t) > .03) v.currentTime = t; };
 
 /* 1 Start: Scheibenwischer wischt das Tal weg */
 const start = $('#start'), wNext = $('.wiper .next'), blade = $('.wiper .blade');
@@ -240,7 +253,7 @@ let raf = 0;
 function tick() {
   raf = 0;
   
-  heroTick(); lotTick(); wegTick(); autoTick(); kinTick(); doneTick(); naviTick(); evoUpdate();
+  heroTick(); lotTick(); wegTick(); autoTick(); kinTick(); doneTick(); { const ks = $('#karriere'); if (ks) scrub('f4', prog(ks)); } naviTick(); evoUpdate();
 }
 if (top) top.classList.add('solid');
 addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
