@@ -204,7 +204,7 @@ function doneTick() {
   scrub('f3', clamp(p / .7));
   const img = $('#p6img'); if (img && !vids.f3) img.style.transform = `scale(${1.04 - p * .04})`;
   if (cf) { const k = clamp((p - .55) / .45); cf.style.opacity = k > 0 && k < .98 ? 1 : 0; const W = innerWidth, H = innerHeight;
-    cf.style.left = (W * .46 + k * W * .34) + 'px'; cf.style.top = (H * .41 + k * H * .62) + 'px';
+    const sx = small() ? .5 : .27; cf.style.left = (W * sx + k * W * (.95 - sx)) + 'px'; cf.style.top = (H * .47 + k * H * .58) + 'px';
     cf.style.transform = `translate(-50%,-50%) rotate(${-12 + k * 22}deg) scale(${1 + k * .5})`; }
 }
 
