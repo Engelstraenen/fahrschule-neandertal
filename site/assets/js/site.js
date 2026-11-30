@@ -155,7 +155,7 @@ const lot = $('#lot'), card = $('#clsCard');
 let selK = 'b', manualK = 0;
 function showK(k) {
   if (!card || !K[k]) return; selK = k; const c = K[k];
-  card.innerHTML = `<img src="assets/img/${c.img}.webp" alt="${c.t}"><div><h3>${c.t}</h3><dl>${c.d.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><a href="klassen.html#${k}">Alles zu ${c.t} →</a></div>`;
+  card.innerHTML = `<span class="cls-badge">${c.t.replace('Klasse ','')}</span><div><h3>${c.t}</h3><dl>${c.d.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><a href="klassen.html#${k}">Alles zu ${c.t} →</a></div>`;
   $$('.tag').forEach(t => t.setAttribute('aria-pressed', t.dataset.k === k));
 }
 $$('.tag').forEach(t => t.addEventListener('click', () => { manualK = performance.now(); showK(t.dataset.k); }));
