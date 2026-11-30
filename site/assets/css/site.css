@@ -462,3 +462,5 @@ a.rev:hover{border-color:var(--or);transform:translateY(-2px)}
 .cls-badge{display:grid;place-items:center;width:110px;height:110px;border-radius:16px;background:var(--ink);color:var(--or);font-weight:800;font-size:30px;letter-spacing:-.02em;text-align:center;line-height:1.05;padding:8px}
 @media (max-width:640px){.cls-badge{width:80px;height:80px;font-size:22px}}
 .yt{background:linear-gradient(135deg,#1b1e17,#2b3122);min-height:160px}
+.wipe-panel{background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 var(--gut)}
+.wipe-h{font-size:clamp(40px,7vw,110px);font-weight:800;letter-spacing:-.035em;line-height:1}
