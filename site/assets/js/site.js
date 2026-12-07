@@ -4,6 +4,8 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const M = window.MEDIA || { vid: {} };
 const small = () => innerWidth <= 640;
+/* Handy hochkant bekommt die 9:16-Filme, Handy quer die Desktop-Datei (V2.99) */
+const portraitPhone = () => matchMedia('(max-width: 767px) and (orientation: portrait)').matches;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Kopfzeile + Menü */
@@ -58,10 +60,12 @@ const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top /
 /* Videos (Scroll spult), nur wenn vorhanden */
 const vids = {};
 /* Scroll-Filme als Blob laden (V2.88: sonst hängt das Spulen beim Nachladen), erst wenn das Kapitel nah ist */
+/* immer nur 1 Film gleichzeitig laden (Warteschlange), erst ca. 1 Bildschirm vor dem Kapitel */
+let queue = Promise.resolve();
 function loadVid(v) {
   if (v.dataset.req) return; v.dataset.req = 1;
-  const k = v.dataset.src, src = M.vid[k], url = small() && src.m ? src.m : src.d;
-  fetch(url).then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); v.load(); }).catch(() => { v.src = url; });
+  const k = v.dataset.src, src = M.vid[k], url = portraitPhone() && src.m ? src.m : src.d;
+  queue = queue.then(() => fetch(url).then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); v.load(); }).catch(() => { v.src = url; }));
   v.addEventListener('loadeddata', () => {
     v.dataset.ok = 1; v.style.opacity = 1;
     if (k === 'f1' && scrollY < 40 && !reduce) { // Film läuft beim Laden kurz an (Aktion ab der ersten Sekunde)
@@ -73,7 +77,7 @@ $$('video[data-src]').forEach(v => {
   const k = v.dataset.src; if (!(M.vid && M.vid[k])) return;
   v.hidden = false; v.style.opacity = 0; v.style.transition = 'opacity .6s'; v.muted = true; vids[k] = v;
   const sec = v.closest('section');
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { loadVid(v); o.disconnect(); } }, { rootMargin: '150% 0px' }).observe(sec);
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { loadVid(v); o.disconnect(); } }, { rootMargin: '100% 0px' }).observe(sec);
 });
 const scrub = (k, p) => { const v = vids[k]; if (!v || !v.dataset.ok || !v.duration) return; const t = Math.max(v.introT || 0, p * (v.duration - .05)); if (Math.abs(v.currentTime - t) > .03) v.currentTime = t; };
 
@@ -171,6 +175,8 @@ function lotTick() {
   lotImg.style.cssText = `width:${iw}px;height:${ih}px;object-fit:fill;transform:translate3d(${x0}px,${y0}px,0)`;
   let best = null, bd = 1e9;
   $$('.tag').forEach(t => { const x = x0 + iw * t.dataset.x / 100, y = y0 + ih * (t.dataset.y - (small() ? 7 : 0)) / 100; t.style.left = x + 'px'; t.style.top = y + 'px'; const dd = Math.abs(x - W * .5); if (dd < bd) { bd = dd; best = t.dataset.k; } t.style.visibility = x < 20 || x > W - 20 ? 'hidden' : ''; });
+  /* Tags nie unter der Klassen-Karte (Handy): überdeckte ausblenden */
+  if (card) { const cr = card.getBoundingClientRect(); $$('.tag').forEach(t => { if (t.style.visibility) return; const r = t.getBoundingClientRect(); if (r.bottom > cr.top - 6 && r.top < cr.bottom + 6 && r.right > cr.left && r.left < cr.right) t.style.visibility = 'hidden'; }); }
   if (small() && best && best !== selK && performance.now() - manualK > 2500) showK(best);
 }
 if (lot) lot.parentElement.style.height = small() ? '320vh' : '200vh';

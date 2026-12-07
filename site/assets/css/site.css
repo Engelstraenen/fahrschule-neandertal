@@ -464,3 +464,33 @@ a.rev:hover{border-color:var(--or);transform:translateY(-2px)}
 .yt{background:linear-gradient(135deg,#1b1e17,#2b3122);min-height:160px}
 .wipe-panel{background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 var(--gut)}
 .wipe-h{font-size:clamp(40px,7vw,110px);font-weight:800;letter-spacing:-.035em;line-height:1}
+
+/* Handy-Nachbesserung 07.12.2026 (V2.96): Tipp-Flächen, Mindestschrift, Querformat, lange Wörter */
+.evo-label b{font-size:14px}
+.loc h3 em{font-size:14px}
+h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+@media (max-width:380px){h1,.sub-hero h1{font-size:36px}}
+.form-grid label.consent{flex-direction:row;gap:12px;align-items:flex-start;font-weight:500}
+.form-grid label.consent span{min-width:0}
+.form-grid .consent input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:44px;min-height:44px;margin:-10px -4px -10px -10px;padding:0;border:0;border-radius:10px;cursor:pointer;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='10.75' y='10.75' width='22.5' height='22.5' rx='5' fill='%23fff' stroke='%230f100d' stroke-width='1.5'/%3E%3C/svg%3E") center/44px no-repeat}
+.form-grid .consent input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='10' y='10' width='24' height='24' rx='5' fill='%238dc63f'/%3E%3Cpath d='M16 22.5l4 4 8-9' fill='none' stroke='%230f100d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.form-grid .consent input[type=checkbox]:focus-visible{outline:2px solid var(--or-d);outline-offset:-6px}
+.form-grid .consent a{display:inline-block;padding:10px 0;margin:-10px 0}
+@media (max-height:500px) and (orientation:landscape){
+  .lot-copy{max-width:min(340px,40vw)}
+  .cls-card{width:min(440px,52vw);padding:12px 16px;gap:12px;grid-template-columns:56px minmax(0,1fr)}
+  .cls-card .cls-badge{width:56px;height:56px;font-size:18px}
+  .cls-card h3{font-size:20px}
+  .cls-card dl{display:none}
+  .mus-copy{max-width:40vw}
+  .label-card{left:auto;right:var(--gut);width:min(480px,52vw);padding:14px 18px}
+  .label-card .exp{letter-spacing:.06em}
+}
+/* echtes iPhone mit Safari-Leisten (390x664): Chat-Chips im Kasten, Hero-Figur nicht über der Karte */
+.chips{max-width:100%}
+@media (max-width:640px) and (max-height:720px){.hero-evo{display:none}}
+@media (max-width:767px){.kar-copy,.auto-copy{text-shadow:0 2px 14px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.4)}}
+.q{visibility:hidden;transition:opacity .9s,visibility 0s .9s}
+.q.on{visibility:visible;transition:opacity .9s,visibility 0s}
+@media (max-width:767px){.q-stage{min-height:300px}}
